@@ -25,16 +25,18 @@
             transform: translateY(-2px);
             box-shadow: 0 10px 15px -3px rgba(139, 92, 246, 0.1);
         }
-        .correct { 
-            border-color: #10b981 !important; 
-            background-color: #f0fdf4 !important; 
-            color: #065f46 !important; 
+        /* CSS cho đáp án đang được chọn */
+        .selected-opt {
+            border-color: #8b5cf6 !important;
+            background-color: #f5f3ff !important;
+            box-shadow: 0 10px 15px -3px rgba(139, 92, 246, 0.15) !important;
+            transform: translateY(-2px);
         }
-        .incorrect { 
-            border-color: #f43f5e !important; 
-            background-color: #fff1f2 !important; 
-            color: #9f1239 !important; 
+        .selected-opt span:last-child {
+            background-color: #8b5cf6 !important;
+            color: white !important;
         }
+        
         .animate-pop { animation: pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @keyframes pop {
             0% { transform: scale(0.92) translateY(10px); opacity: 0; }
@@ -74,17 +76,10 @@
                     class="w-full px-5 py-4 rounded-2xl border border-white focus:ring-4 focus:ring-violet-100 focus:border-violet-500 outline-none transition-all text-base font-semibold text-slate-800 placeholder-slate-400 bg-white/60 backdrop-blur-sm shadow-inner">
             </div>
 
-            <div>
-                <label class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider ml-1">Select Mode</label>
-                <select id="mode-select" class="w-full px-5 py-4 rounded-2xl border border-white focus:ring-4 focus:ring-violet-100 focus:border-violet-500 outline-none transition-all text-base font-semibold text-slate-800 bg-white/60 backdrop-blur-sm shadow-inner appearance-none cursor-pointer">
-                    <option value="31">All 31 questions (Original Order)</option>
-                    <option value="15">First 15 questions</option>
-                </select>
-            </div>
-
             <button onclick="startQuiz()" class="w-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 active:scale-[0.98] text-white font-bold py-4 rounded-2xl shadow-xl shadow-violet-500/25 transition-all text-base tracking-widest uppercase mt-4 border border-violet-400/20">
                 START EXERCISE
             </button>
+            <p class="text-center text-xs text-slate-400 mt-2 font-medium">You will answer all 31 questions.</p>
         </div>
     </div>
 
@@ -111,9 +106,13 @@
             <div id="options-container" class="grid grid-cols-1 gap-4"></div>
         </div>
 
-        <div class="mt-8 flex flex-col sm:flex-row justify-between items-center gap-5 pt-6 border-t border-slate-200/50">
-            <div id="feedback" class="text-base font-bold italic text-slate-700 w-full sm:w-auto text-center sm:text-left"></div>
-            <button id="next-btn" onclick="nextQuestion()" class="hidden w-full sm:w-auto bg-slate-800 hover:bg-slate-900 text-white px-8 py-4 rounded-2xl font-bold transition-all shadow-lg shadow-slate-900/20 active:scale-95 text-sm uppercase tracking-widest">
+        <!-- Navigation Buttons -->
+        <div class="mt-8 flex flex-row justify-between items-center gap-4 pt-6 border-t border-slate-200/50">
+            <button id="prev-btn" onclick="prevQuestion()" class="hidden w-1/2 sm:w-auto bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 px-6 py-4 rounded-2xl font-bold transition-all shadow-sm active:scale-95 text-sm uppercase tracking-widest">
+                ⬅ BACK
+            </button>
+            <div class="flex-1"></div> <!-- Spacer -->
+            <button id="next-btn" onclick="nextQuestion()" class="w-1/2 sm:w-auto bg-slate-800 hover:bg-slate-900 text-white px-8 py-4 rounded-2xl font-bold transition-all shadow-lg shadow-slate-900/20 active:scale-95 text-sm uppercase tracking-widest">
                 NEXT ➔
             </button>
         </div>
@@ -144,8 +143,22 @@
             </div>
         </div>
 
-        <!-- Right Side: Leaderboard -->
+        <!-- Right Side: Leaderboard & Wrong Answers -->
         <div class="flex-1 border-t md:border-t-0 md:border-l border-slate-200/60 pt-8 md:pt-0 md:pl-10 flex flex-col gap-8">
+            
+            <!-- Wrong Answers Feedback -->
+            <div id="wrong-answers-section" class="hidden">
+                <h3 class="text-sm font-black text-rose-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </span>
+                    Needs Review
+                </h3>
+                <div id="wrong-answers-list" class="space-y-2 max-h-[150px] overflow-y-auto custom-scrollbar pr-2 text-sm text-slate-600 bg-white/50 p-4 rounded-2xl border border-white">
+                    <!-- Chi tiết các câu sai sẽ hiển thị ở đây -->
+                </div>
+            </div>
+
             <!-- Top 5 -->
             <div>
                 <h3 class="text-sm font-black text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
@@ -158,19 +171,6 @@
                     <div class="text-center text-sm font-medium text-slate-400 py-4">Loading top scores...</div>
                 </div>
             </div>
-
-            <!-- Latest 5 -->
-            <div>
-                <h3 class="text-sm font-black text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-full bg-cyan-100 text-cyan-500 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>
-                    </span>
-                    Latest Submissions
-                </h3>
-                <div id="leaderboard-latest" class="space-y-3 max-h-[220px] overflow-y-auto custom-scrollbar pr-2">
-                    <div class="text-center text-sm font-medium text-slate-400 py-4">Loading history...</div>
-                </div>
-            </div>
         </div>
         
     </div>
@@ -180,6 +180,7 @@
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, limit, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+        // FIREBASE CONFIG
         const firebaseConfig = {
             apiKey: "AIzaSyD895QImZ5iB3nngRYQFQXkq2oMeAZVgYU",
             authDomain: "englishptxt.firebaseapp.com",
@@ -245,8 +246,8 @@
         let score = 0;
         let startTime, endTime;
         let userName = "";
-        let modeCount = 31;
-        let wrongAnswersList = []; // Mảng lưu các câu sai
+        let wrongAnswersList = [];
+        let userAnswers = []; // Mảng lưu đáp án của sinh viên
 
         window.startQuiz = async function() {
             const input = document.getElementById('user-name');
@@ -261,8 +262,6 @@
             }
 
             userName = input.value.trim();
-            modeCount = parseInt(document.getElementById('mode-select').value);
-            wrongAnswersList = []; // Reset danh sách câu sai
             score = 0;
             currentIdx = 0;
             
@@ -274,8 +273,8 @@
                 }
             }
             
-            // Lấy nguyên gốc theo thứ tự, không dùng random sort nữa
-            questions = rawBank.slice(0, Math.min(modeCount, rawBank.length));
+            questions = rawBank.slice();
+            userAnswers = new Array(questions.length).fill(null); // Tạo mảng trống để lưu đáp án
             
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('quiz-screen').classList.remove('hidden');
@@ -299,7 +298,9 @@
 
         window.loadQuestion = function() {
             const q = questions[currentIdx];
-            const progressPercent = ((currentIdx) / questions.length) * 100;
+            // Thanh tiến độ dựa trên số câu ĐÃ TRẢ LỜI
+            const answeredCount = userAnswers.filter(ans => ans !== null).length;
+            const progressPercent = (answeredCount / questions.length) * 100;
             
             document.getElementById('progress-bar').style.width = `${progressPercent}%`;
             document.getElementById('question-counter').innerText = `Q ${currentIdx + 1} / ${questions.length}`;
@@ -307,50 +308,93 @@
             
             const container = document.getElementById('options-container');
             container.innerHTML = "";
-            
-            document.getElementById('feedback').innerText = "";
-            document.getElementById('next-btn').classList.add('hidden');
 
+            // Render các đáp án
             q.o.forEach((opt, i) => {
                 const btn = document.createElement('button');
                 btn.className = "opt-btn w-full text-left px-5 py-4 rounded-2xl bg-white/60 font-semibold flex justify-between items-center group text-slate-700 text-sm sm:text-base";
+                
+                // Nếu đáp án này đã được chọn trước đó, khôi phục lại UI
+                if (userAnswers[currentIdx] === i) {
+                    btn.classList.add('selected-opt');
+                }
+
                 btn.innerHTML = `<span>${opt}</span><span class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-xs font-black text-slate-400 group-hover:bg-violet-600 group-hover:text-white transition-all ml-3 flex-shrink-0">${String.fromCharCode(65+i)}</span>`;
-                btn.onclick = () => window.checkAnswer(i, btn, opt);
+                btn.onclick = () => window.selectOption(i, btn);
                 container.appendChild(btn);
             });
-        }
 
-        window.checkAnswer = function(idx, btn, optText) {
-            const q = questions[currentIdx];
-            const correctIdx = q.c;
-            const allBtns = document.querySelectorAll('#options-container button');
-            
-            allBtns.forEach(b => b.disabled = true);
-            
-            if (idx === correctIdx) {
-                btn.classList.add('correct');
-                document.getElementById('feedback').innerHTML = "<span class='text-emerald-600 font-black'>✦ Correct Answer!</span>";
-                score++;
+            // Cập nhật trạng thái các nút điều hướng
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+
+            if (currentIdx === 0) {
+                prevBtn.classList.add('hidden');
             } else {
-                btn.classList.add('incorrect');
-                allBtns[correctIdx].classList.add('correct');
-                document.getElementById('feedback').innerHTML = "<span class='text-rose-600 font-black'>✧ Incorrect Answer!</span>";
-                
-                // Ghi nhận câu trả lời sai
-                wrongAnswersList.push(`Q${currentIdx + 1}`);
+                prevBtn.classList.remove('hidden');
             }
 
-            document.getElementById('next-btn').classList.remove('hidden');
-            
             if (currentIdx === questions.length - 1) {
-                 document.getElementById('next-btn').innerText = "VIEW RESULT ➔";
+                nextBtn.innerText = "SUBMIT EXERCISE ➔";
+                nextBtn.classList.remove('bg-slate-800', 'hover:bg-slate-900');
+                nextBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+            } else {
+                nextBtn.innerText = "NEXT ➔";
+                nextBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                nextBtn.classList.add('bg-slate-800', 'hover:bg-slate-900');
+            }
+        }
+
+        window.selectOption = function(idx, btn) {
+            // Lưu lại đáp án của sinh viên vào mảng
+            userAnswers[currentIdx] = idx;
+            
+            // Xóa class 'selected-opt' ở tất cả các nút khác
+            const allBtns = document.querySelectorAll('#options-container button');
+            allBtns.forEach(b => b.classList.remove('selected-opt'));
+            
+            // Thêm class 'selected-opt' vào nút vừa chọn
+            btn.classList.add('selected-opt');
+        }
+
+        window.prevQuestion = function() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                loadQuestion();
             }
         }
 
         window.nextQuestion = function() {
-            currentIdx++;
-            if (currentIdx < questions.length) window.loadQuestion();
-            else showResult();
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                loadQuestion();
+            } else {
+                submitQuiz(); // Nếu là câu cuối cùng thì nộp bài
+            }
+        }
+
+        async function submitQuiz() {
+            // Xác nhận nếu chưa chọn hết đáp án
+            const unanswered = userAnswers.filter(ans => ans === null).length;
+            if (unanswered > 0) {
+                const confirmSubmit = confirm(`You have ${unanswered} unanswered questions. Are you sure you want to submit?`);
+                if (!confirmSubmit) return;
+            }
+
+            // Tính điểm và gom danh sách câu sai
+            score = 0;
+            wrongAnswersList = [];
+            for (let i = 0; i < questions.length; i++) {
+                if (userAnswers[i] === questions[i].c) {
+                    score++;
+                } else {
+                    let correctAnsStr = String.fromCharCode(65 + questions[i].c); // Chuyển 0,1,2,3 thành A,B,C,D
+                    let userAnsStr = userAnswers[i] !== null ? String.fromCharCode(65 + userAnswers[i]) : "Skipped";
+                    wrongAnswersList.push(`Q${i + 1} (Your ans: ${userAnsStr} | Correct: ${correctAnsStr})`);
+                }
+            }
+
+            showResult();
         }
 
         async function showResult() {
@@ -376,17 +420,26 @@
                 icon.className = "inline-flex items-center justify-center w-24 h-24 rounded-[2rem] mb-5 bg-gradient-to-tr from-violet-500 to-fuchsia-500 text-white shadow-xl shadow-violet-500/30 border-4 border-white";
                 icon.innerHTML = '<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>';
                 title.innerText = "WELL DONE!";
-                msg.innerHTML = "<strong>Good effort!</strong> You have a solid understanding of the materials. Review the incorrect answers to improve even further.";
+                msg.innerHTML = "<strong>Good effort!</strong> You have a solid understanding of the materials. Review the incorrect answers below to improve even further.";
             } else {
                 icon.className = "inline-flex items-center justify-center w-24 h-24 rounded-[2rem] mb-5 bg-gradient-to-tr from-rose-400 to-rose-500 text-white shadow-xl shadow-rose-500/30 border-4 border-white";
                 icon.innerHTML = '<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
                 title.innerText = "NEEDS REVIEW";
-                msg.innerHTML = "<strong>Keep going!</strong> You might need to spend more time reviewing the vocabulary list. Keep practicing and try again!";
+                msg.innerHTML = "<strong>Keep going!</strong> You might need to spend more time reviewing the vocabulary list. Check your mistakes below and try again!";
+            }
+
+            // Hiển thị danh sách câu sai lên màn hình kết quả
+            if (wrongAnswersList.length > 0) {
+                document.getElementById('wrong-answers-section').classList.remove('hidden');
+                let wrongHtml = "";
+                wrongAnswersList.forEach(w => {
+                    wrongHtml += `<div class="py-1 border-b border-slate-200/50 last:border-0">${w}</div>`;
+                });
+                document.getElementById('wrong-answers-list').innerHTML = wrongHtml;
             }
 
             // Gửi dữ liệu về Google Sheets
             const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycby13E6WhKI3nGmJXVk802RarmLkyO-FXMWThT4SXU59aPMBqULtweLku3tn8sew4Fbi/exec"; 
-
             const sheetData = {
                 name: userName,
                 score: score,
@@ -404,25 +457,20 @@
 
             // Lưu lên Firebase Leaderboard
             if (db && auth.currentUser) {
-                if (modeCount === 31) {
-                    try {
-                        const percentRound = Math.round((score / questions.length) * 100);
-                        const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
-                        await addDoc(resultsCol, {
-                            name: userName,
-                            score: score,
-                            total: questions.length,
-                            percent: percentRound,
-                            time: timeStr,
-                            timestamp: new Date().getTime()
-                        });
-                        loadLeaderboards(); 
-                    } catch (e) {
-                        console.error("Error saving result", e);
-                    }
-                } else {
-                    msg.innerHTML += "<br><br><span class='text-amber-600 font-semibold block text-xs mt-3'><i>* Note: Select the 31-question mode to appear on the Leaderboard.</i></span>";
-                    loadLeaderboards();
+                try {
+                    const percentRound = Math.round((score / questions.length) * 100);
+                    const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+                    await addDoc(resultsCol, {
+                        name: userName,
+                        score: score,
+                        total: questions.length,
+                        percent: percentRound,
+                        time: timeStr,
+                        timestamp: new Date().getTime()
+                    });
+                    loadLeaderboards(); 
+                } catch (e) {
+                    console.error("Error saving result", e);
                 }
             }
         }
@@ -447,13 +495,6 @@
                 const top5 = results.slice(0, 5);
                 renderList(top5, 'leaderboard-top', 'amber');
             });
-
-            const qLatest = query(resultsCol, orderBy("timestamp", "desc"), limit(5)); 
-            onSnapshot(qLatest, (snapshot) => {
-                const results = [];
-                snapshot.forEach(doc => results.push({ id: doc.id, ...doc.data() }));
-                renderList(results, 'leaderboard-latest', 'cyan');
-            });
         }
         
         function renderList(data, elementId, colorType) {
@@ -467,7 +508,6 @@
             data.forEach((item, index) => {
                 let badgeClass = "bg-slate-100 text-slate-500 border border-slate-200/50";
                 if(index === 0 && colorType === 'amber') badgeClass = "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-orange-500/20";
-                if(index === 0 && colorType === 'cyan') badgeClass = "bg-gradient-to-br from-cyan-400 to-blue-500 text-white shadow-md shadow-blue-500/20";
                 if(index === 1 && colorType === 'amber') badgeClass = "bg-slate-200 text-slate-600";
                 if(index === 2 && colorType === 'amber') badgeClass = "bg-orange-100 text-orange-700";
                 
