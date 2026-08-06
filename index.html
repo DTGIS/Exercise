@@ -54,9 +54,9 @@
 </head>
 <body class="bg-gradient-to-br from-fuchsia-100 via-violet-50 to-cyan-100 text-slate-800 min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-x-hidden">
 
-    <!-- Background Audio (Nhạc kịch tính) -->
+    <!-- Background Audio (Nhạc kịch tính server Google) -->
     <audio id="bg-music" loop preload="auto">
-        <source src="https://assets.mixkit.co/music/preview/mixkit-suspense-mystery-bass-284.mp3" type="audio/mpeg">
+        <source src="https://actions.google.com/sounds/v1/science_fiction/suspense_strings.ogg" type="audio/ogg">
     </audio>
 
     <!-- Background Decorative Elements -->
@@ -160,7 +160,7 @@
         <!-- Right Side: Leaderboard & Wrong Answers -->
         <div class="flex-1 border-t md:border-t-0 md:border-l border-slate-200/60 pt-8 md:pt-0 md:pl-8 flex flex-col gap-6 w-full overflow-hidden">
             
-            <!-- Wrong Answers Feedback -->
+            <!-- Wrong Answers Feedback (Detailed) -->
             <div id="wrong-answers-section" class="hidden flex-col h-[350px]">
                 <h3 class="text-sm font-black text-rose-500 uppercase tracking-widest mb-3 flex items-center gap-2">
                     <span class="w-8 h-8 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center">
@@ -285,9 +285,8 @@
             score = 0; currentIdx = 0;
             detailedWrongList = []; sheetWrongStrList = [];
             
-            // Bật nhạc kịch tính
-            bgMusic.volume = 0.4; // Chỉnh âm lượng 40%
-            bgMusic.play().catch(e => console.log("Trình duyệt chặn tự động phát nhạc. Hãy bấm nút loa."));
+            bgMusic.volume = 0.4; 
+            bgMusic.play().catch(e => console.log("Trình duyệt chặn autoplay. Hãy nhấn nút loa."));
             
             if (auth && !auth.currentUser) {
                 try { await signInAnonymously(auth); } catch(e) { console.error("Auth failed", e); }
@@ -377,7 +376,6 @@
                 if (!confirmSubmit) return;
             }
 
-            // Tắt nhạc khi nộp bài
             bgMusic.pause();
             
             score = 0;
@@ -437,7 +435,6 @@
                 msg.innerHTML = "<strong>Keep going!</strong> You might need to spend more time reviewing the vocabulary list. Check your mistakes below and try again!";
             }
 
-            // --- HIỂN THỊ CHI TIẾT CÂU SAI MÀN HÌNH KQ ---
             if (detailedWrongList.length > 0) {
                 document.getElementById('wrong-answers-section').classList.remove('hidden');
                 document.getElementById('wrong-answers-section').classList.add('flex');
@@ -460,7 +457,6 @@
                 document.getElementById('wrong-answers-list').innerHTML = wrongHtml;
             }
 
-            // Gửi dữ liệu về Google Sheets
             const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycby13E6WhKI3nGmJXVk802RarmLkyO-FXMWThT4SXU59aPMBqULtweLku3tn8sew4Fbi/exec"; 
             const sheetData = {
                 name: userName,
@@ -475,7 +471,6 @@
                 body: JSON.stringify(sheetData)
             });
 
-            // Lưu lên Firebase Leaderboard
             if (db && auth.currentUser) {
                 try {
                     const percentRound = Math.round((score / questions.length) * 100);
