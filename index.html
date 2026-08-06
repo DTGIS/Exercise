@@ -1,1 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Exercise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .correct { 
+            border-color: #10b981 !important; 
+            background-color: #f0fdf4 !important; 
+            color: #065f46 !important; 
+        }
+        .incorrect { 
+            border-color: #ef4444 !important; 
+            background-color: #fef2f2 !important; 
+            color: #991b1b !important; 
+        }
+        .animate-pop { animation: pop 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes pop {
+            0% { transform: scale(0.96); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex items-center justify-center p-3 sm:p-6">
 
+    <script>
+        const ADMIN_NAME = "Truc Pham";
+        const ADMIN_FULL_BRANDING = "Developed by Lecture: Truc Pham";
+        const ADMIN_ZALO = "0835143658"; 
+    </script>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="max-w-md w-full glass-morphism p-6 sm:p-8 rounded-3xl shadow-2xl transition-all animate-pop">
+        <div class="text-center mb-6">
+            <div class="w-16 h-16 bg-gradient-to-tr from-blue-700 to-indigo-600 rounded-2xl mx-auto mb-4 flex items-center justify-center text-white font-extrabold text-2xl shadow-xl shadow-blue-500/20">
+                ENG
+            </div>
+            <h1 class="text-2xl font-black text-slate-900 uppercase tracking-tight">English Exercise</h1>
+            <p id="branding-login" class="text-blue-600 font-bold text-[11px] mt-2 uppercase tracking-wide leading-relaxed"></p>
+        </div>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-extrabold text-slate-500 mb-2 uppercase tracking-wider">Full Name</label>
+                <input type="text" id="user-name" placeholder="E.g: John Doe" 
+                    class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:ring-4 focus:ring-blue-100 focus:border-blue-600 outline-none transition-all text-base font-semibold text-slate-800 placeholder-slate-400">
+                <p class="text-[10px] text-slate-400 mt-1">* Please enter your full name.</p>
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-500 mb-2 uppercase tracking-wider">Select Mode</label>
+                <select id="mode-select" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:ring-4 focus:ring-blue-100 focus:border-blue-600 outline-none transition-all text-base font-bold text-slate-800 bg-white">
+                    <option value="31">All 31 questions (Recommended)</option>
+                    <option value="15">15 random questions</option>
+                </select>
+            </div>
+
+            <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-extrabold py-4 rounded-xl shadow-xl shadow-blue-600/30 transition-all text-base tracking-wide uppercase mt-2">
+                START EXERCISE
+            </button>
+        </div>
+        
+        <div class="mt-6 pt-4 border-t border-slate-200/60 text-center">
+            <p class="text-[13px] font-medium text-slate-400">Support: <strong class="text-slate-600">Lecture: Truc Pham</strong></p>
+        </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="hidden max-w-2xl w-full glass-morphism p-5 sm:p-8 rounded-3xl shadow-2xl relative animate-pop my-4">
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-200 h-2 rounded-full mb-6 overflow-hidden">
+            <div id="progress-bar" class="bg-blue-600 h-full transition-all duration-300 w-0"></div>
+        </div>
+
+        <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
+            <div>
+                <span id="question-counter" class="text-xs font-black text-blue-700 bg-blue-100/80 px-3.5 py-1.5 rounded-full uppercase tracking-wider">Q 1</span>
+                <span id="display-name" class="ml-2 text-xs sm:text-sm font-bold text-slate-600"></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div id="timer" class="text-sm font-black font-mono text-slate-600">00:00</div>
+            </div>
+        </div>
+
+        <div id="question-container">
+            <h2 id="question-text" class="text-base sm:text-lg font-bold text-slate-900 mb-6 leading-snug"></h2>
+            <div id="options-container" class="grid grid-cols-1 gap-3"></div>
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t border-slate-100">
+            <div id="feedback" class="text-sm font-bold italic text-slate-700 w-full sm:w-auto text-center sm:text-left"></div>
+            <button id="next-btn" onclick="nextQuestion()" class="hidden w-full sm:w-auto bg-slate-900 hover:bg-black text-white px-8 py-3.5 rounded-xl font-extrabold transition-all shadow-lg active:scale-95 text-sm uppercase tracking-wider">
+                NEXT ➔
+            </button>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="hidden max-w-4xl w-full glass-morphism p-6 sm:p-8 rounded-3xl shadow-2xl animate-pop my-4 flex flex-col md:flex-row gap-8">
+        
+        <!-- Left Side: Result Summary -->
+        <div class="flex-1 text-center md:max-w-sm flex flex-col">
+            <div class="mb-6">
+                <div id="result-icon" class="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-3 shadow-inner"></div>
+                <h2 class="text-2xl font-black text-slate-900" id="result-title">Result</h2>
+                <p id="final-score-display" class="text-5xl font-black text-blue-600 my-3 tracking-tight"></p>
+                <p id="final-username" class="text-xs sm:text-sm text-slate-500 font-bold"></p>
+            </div>
+            
+            <div id="summary-msg" class="bg-blue-50/80 text-blue-900 p-4 rounded-2xl mb-6 text-xs sm:text-sm font-semibold leading-relaxed border border-blue-200/80 text-left"></div>
+
+            <div class="space-y-3 mt-auto">
+                <a href="https://zalo.me/0835143658" target="_blank" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold py-3.5 px-4 rounded-xl shadow-lg shadow-blue-600/30 transition-all flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                    <span class="text-sm uppercase tracking-wider">SUBMIT TO LECTURER</span>
+                </a>
+                <button onclick="location.reload()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 rounded-xl transition-all text-sm uppercase tracking-wider">
+                    RETRY EXERCISE
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Side: Leaderboard -->
+        <div class="flex-1 border-t md:border-t-0 md:border-l border-slate-200 pt-6 md:pt-0 md:pl-6 flex flex-col gap-6">
+            <!-- Top 5 -->
+            <div>
+                <h3 class="text-base font-black text-slate-800 mb-3 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                    Top 5 Leaderboard
+                </h3>
+                <div id="leaderboard-top" class="space-y-2.5 max-h-[220px] overflow-y-auto custom-scrollbar pr-2">
+                    <div class="text-center text-xs text-slate-400 py-2">Loading data...</div>
+                </div>
+            </div>
+
+            <!-- Latest 5 -->
+            <div>
+                <h3 class="text-base font-black text-slate-800 mb-3 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>
+                    5 Latest Results
+                </h3>
+                <div id="leaderboard-latest" class="space-y-2.5 max-h-[220px] overflow-y-auto custom-scrollbar pr-2">
+                    <div class="text-center text-xs text-slate-400 py-2">Loading data...</div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, limit, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // MOCK FIREBASE CONFIG - LƯU Ý: Đổi lại thành Cấu hình Firebase Mới của bạn
+        const firebaseConfig = {
+            apiKey: "YOUR_NEW_API_KEY",
+            authDomain: "your-new-app.firebaseapp.com",
+            projectId: "your-new-app",
+            storageBucket: "your-new-app.firebasestorage.app",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID",
+            measurementId: "YOUR_MEASUREMENT_ID"
+        };
+        const appId = 'english-exercise-app';
+        
+        let app, db, auth;
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+        } catch(e) { console.log("Firebase setup skipped (Placeholder Configuration used)"); }
+
+        document.getElementById('branding-login').innerText = ADMIN_FULL_BRANDING;
+        
+        // Validation hàm cho Tên Người Dùng (Chỉ cần chuỗi kí tự chuẩn)
+        function validateName(name) {
+            const words = name.trim().split(/\s+/);
+            if(words.length < 2) return false;
+            return true; 
+        }
+
+        const rawBank = [
+            { q: "We need to find cheap __________ near the city center for our trip.", o: ["accommodation", "entertainment", "catering", "leisure"], c: 0 },
+            { q: "Vietnam Airlines is a famous __________ in Vietnam.", o: ["cruise", "airline", "guesthouse", "motel"], c: 1 },
+            { q: "Many young people enjoy __________ because it is cheap and adventurous.", o: ["sightseeing", "backpacking", "catering", "hospitality"], c: 1 },
+            { q: "I want to __________ a room at the hotel for two nights.", o: ["hire", "purchase", "book", "take"], c: 2 },
+            { q: "The hotel provides excellent __________ for meetings and parties.", o: ["catering", "flight", "journey", "hostel"], c: 0 },
+            { q: "We went on a __________ around the islands last summer.", o: ["cruise", "flight", "road", "guide"], c: 0 },
+            { q: "The resort offers music, games, and other forms of __________.", o: ["accommodation", "entertainment", "self-catering", "airline"], c: 1 },
+            { q: "A __________ is usually smaller and cheaper than a hotel.", o: ["luxury hotel", "guesthouse", "spa resort", "tour operator"], c: 1 },
+            { q: "Our __________ from Ho Chi Minh City to Bangkok took two hours.", o: ["journey", "accommodation", "flight", "leisure"], c: 2 },
+            { q: "If you choose __________, breakfast, lunch, and dinner are included.", o: ["full board", "half board", "self-catering", "sightseeing"], c: 0 },
+            { q: "__________ usually includes breakfast and one main meal.", o: ["Full board", "Half board", "Package holiday", "Roadside motel"], c: 1 },
+            { q: "We decided to __________ a car to explore the countryside.", o: ["book", "hire", "reserve", "purchase"], c: 1 },
+            { q: "The staff showed great __________ and made us feel welcome.", o: ["hospitality", "entertainment", "leisure", "flight"], c: 0 },
+            { q: "The __________ from Hanoi to Da Nang by train was very long but beautiful.", o: ["journey", "airline", "catering", "resort"], c: 0 },
+            { q: "In her free time, she enjoys many __________ activities.", o: ["luxury", "leisure", "roadside", "package"], c: 1 },
+            { q: "They stayed at a __________ with a swimming pool and sea view.", o: ["luxury hotel", "youth hostel", "roadside motel", "tourist information point"], c: 0 },
+            { q: "A __________ includes flights, accommodation, and sometimes meals.", o: ["package holiday", "self-catering", "flight", "cruise"], c: 0 },
+            { q: "You can __________ tickets online using your credit card.", o: ["hire", "purchase", "guide", "cater"], c: 1 },
+            { q: "Swimming and cycling are popular __________ activities.", o: ["recreational", "roadside", "full board", "self-catering"], c: 0 },
+            { q: "We should __________ a table at the restaurant before we arrive.", o: ["reserve", "hire", "guide", "cruise"], c: 0 },
+            { q: "We stopped at a __________ because we were tired after driving all day.", o: ["roadside motel", "spa resort", "luxury hotel", "travel agent"], c: 0 },
+            { q: "In a __________ apartment, guests cook their own meals.", o: ["full board", "half board", "self-catering", "package"], c: 2 },
+            { q: "We spent the morning __________ around the old town.", o: ["sightseeing", "catering", "hiring", "purchasing"], c: 0 },
+            { q: "My parents stayed at a __________ to relax and enjoy massages.", o: ["spa resort", "youth hostel", "airline", "guesthouse"], c: 0 },
+            { q: "I’m tired. I need to __________ for a few days.", o: ["take a break", "book a flight", "hire a guide", "purchase a room"], c: 0 },
+            { q: "A __________ explained the history of the temple to us.", o: ["tour guide", "travel agent", "tour operator", "airline"], c: 0 },
+            { q: "The __________ planned the whole trip for our group.", o: ["tour operator", "tourist information point", "accommodation", "hospitality"], c: 0 },
+            { q: "A __________ helps tourists during their holiday and solves problems.", o: ["travel representative", "youth hostel", "roadside motel", "leisure activity"], c: 0 },
+            { q: "We went to the __________ to get a city map.", o: ["tourist information point", "package holiday", "spa resort", "catering service"], c: 0 },
+            { q: "A __________ can help you book flights, hotels, and tours.", o: ["travel agent", "tour guide", "airline", "guesthouse"], c: 0 },
+            { q: "Many students stay in a __________ because it is cheap.", o: ["youth hostel", "luxury hotel", "spa resort", "cruise"], c: 0 }
+        ];
+
+        let questions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let startTime, endTime;
+        let userName = "";
+        let modeCount = 31;
+
+        window.startQuiz = async function() {
+            const input = document.getElementById('user-name');
+            
+            if (input.value.trim() === "") {
+                alert("Please enter your Full Name to record your result!");
+                return;
+            }
+
+            if (!validateName(input.value)) {
+                alert("INVALID NAME: Please enter your full name (at least 2 words).");
+                return;
+            }
+
+            userName = input.value.trim();
+            modeCount = parseInt(document.getElementById('mode-select').value);
+            
+            if (auth && !auth.currentUser) {
+                try {
+                    await signInAnonymously(auth);
+                } catch(e) {
+                    console.error("Auth failed", e);
+                }
+            }
+            
+            // Xáo trộn câu hỏi
+            const shuffled = [...rawBank].sort(() => 0.5 - Math.random());
+            questions = shuffled.slice(0, Math.min(modeCount, rawBank.length));
+            
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('display-name').innerText = `| Student: ${userName}`;
+            
+            startTime = new Date();
+            updateTimer();
+            loadQuestion();
+        }
+
+        function updateTimer() {
+            const timerObj = setInterval(() => {
+                if(endTime) { clearInterval(timerObj); return; }
+                const now = new Date();
+                const diff = Math.floor((now - startTime) / 1000);
+                const m = Math.floor(diff / 60).toString().padStart(2, '0');
+                const s = (diff % 60).toString().padStart(2, '0');
+                document.getElementById('timer').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        window.loadQuestion = function() {
+            const q = questions[currentIdx];
+            const progressPercent = ((currentIdx) / questions.length) * 100;
+            
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('question-counter').innerText = `Q ${currentIdx + 1}/${questions.length}`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = "";
+            
+            document.getElementById('feedback').innerText = "";
+            document.getElementById('next-btn').classList.add('hidden');
+
+            q.o.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left px-4 py-3.5 rounded-xl border-2 border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/60 transition-all font-semibold flex justify-between items-center group text-slate-800 text-sm sm:text-base";
+                btn.innerHTML = `<span>${opt}</span><span class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 group-hover:bg-blue-600 group-hover:text-white transition-all ml-2 flex-shrink-0">${String.fromCharCode(65+i)}</span>`;
+                btn.onclick = () => window.checkAnswer(i, btn, opt);
+                container.appendChild(btn);
+            });
+        }
+
+        window.checkAnswer = function(idx, btn, optText) {
+            const q = questions[currentIdx];
+            const correctIdx = q.c;
+            const allBtns = document.querySelectorAll('#options-container button');
+            
+            allBtns.forEach(b => b.disabled = true);
+            
+            if (idx === correctIdx) {
+                btn.classList.add('correct');
+                document.getElementById('feedback').innerHTML = "<span class='text-emerald-700 font-bold'>✓ Correct!</span>";
+                score++;
+            } else {
+                btn.classList.add('incorrect');
+                allBtns[correctIdx].classList.add('correct');
+                document.getElementById('feedback').innerHTML = "<span class='text-rose-700 font-bold'>✗ Incorrect!</span>";
+            }
+
+            document.getElementById('next-btn').classList.remove('hidden');
+            
+            if (currentIdx === questions.length - 1) {
+                 document.getElementById('next-btn').innerText = "VIEW RESULT ➔";
+            }
+        }
+
+        window.nextQuestion = function() {
+            currentIdx++;
+            if (currentIdx < questions.length) window.loadQuestion();
+            else showResult();
+        }
+
+        async function showResult() {
+            endTime = new Date();
+            const timeStr = document.getElementById('timer').innerText;
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            document.getElementById('final-score-display').innerText = `${score}/${questions.length}`;
+            document.getElementById('final-username').innerText = `Student: ${userName} | Time: ${timeStr}`;
+            
+            const icon = document.getElementById('result-icon');
+            const title = document.getElementById('result-title');
+            const msg = document.getElementById('summary-msg');
+
+            const percent = (score / questions.length) * 100;
+
+            if (percent >= 90) {
+                icon.className = "inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-3 bg-emerald-100 text-emerald-600";
+                icon.innerHTML = '<svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>';
+                title.innerText = "EXCELLENT!";
+                msg.innerText = "Your vocabulary knowledge is outstanding. Congratulations on completing the exercise perfectly!";
+            } else if (percent >= 70) {
+                icon.className = "inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-3 bg-blue-100 text-blue-600";
+                icon.innerHTML = '<svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+                title.innerText = "WELL DONE!";
+                msg.innerText = "You have a solid understanding of the materials. Review the incorrect answers to improve even further.";
+            } else {
+                icon.className = "inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-3 bg-rose-100 text-rose-600";
+                icon.innerHTML = '<svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>';
+                title.innerText = "NEEDS REVIEW!";
+                msg.innerText = "You might need to spend more time reviewing the vocabulary list. Keep practicing and try again!";
+            }
+
+            // ====== LƯU VÀO GOOGLE SHEETS (DUMMY URL) ======
+            const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/YOUR_NEW_MACRO_ID/exec"; 
+
+            const sheetData = {
+                name: userName,
+                score: score,
+                total: questions.length,
+                time: timeStr
+            };
+
+            fetch(GOOGLE_SHEET_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(sheetData)
+            }).then(() => console.log("Sent to Google Sheets")).catch(e => console.error(e));
+            // =======================================
+
+            if (db && auth.currentUser) {
+                if (modeCount === 31) {
+                    try {
+                        const percentRound = Math.round((score / questions.length) * 100);
+                        const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+                        await addDoc(resultsCol, {
+                            name: userName,
+                            score: score,
+                            total: questions.length,
+                            percent: percentRound,
+                            time: timeStr,
+                            timestamp: new Date().getTime()
+                        });
+                        loadLeaderboards(); 
+                    } catch (e) {
+                        console.error("Error saving result", e);
+                    }
+                } else {
+                    msg.innerHTML += "<br><br><span class='text-amber-700 font-semibold block'><i>* Note: Since you selected a smaller question pool, your result will not be recorded on the Leaderboard.</i></span>";
+                    loadLeaderboards();
+                }
+            }
+        }
+
+      function loadLeaderboards() {
+            if (!db || !auth.currentUser) return;
+            const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+            
+            const qTop = query(resultsCol, orderBy("percent", "desc"), limit(20)); 
+            onSnapshot(qTop, (snapshot) => {
+                const results = [];
+                snapshot.forEach(doc => results.push({ id: doc.id, ...doc.data() }));
+                
+                results.sort((a, b) => {
+                    if (b.percent !== a.percent) {
+                        return b.percent - a.percent;
+                    } else {
+                        return a.time.localeCompare(b.time);
+                    }
+                });
+
+                const top5 = results.slice(0, 5);
+                renderList(top5, 'leaderboard-top', 'amber');
+            });
+
+            const qLatest = query(resultsCol, orderBy("timestamp", "desc"), limit(5)); 
+            onSnapshot(qLatest, (snapshot) => {
+                const results = [];
+                snapshot.forEach(doc => results.push({ id: doc.id, ...doc.data() }));
+                renderList(results, 'leaderboard-latest', 'blue');
+            });
+        }
+        
+        function renderList(data, elementId, colorType) {
+            const listEl = document.getElementById(elementId);
+            if (data.length === 0) {
+                listEl.innerHTML = "<div class='text-sm text-slate-500 text-center py-4'>No data yet.</div>";
+                return;
+            }
+            
+            let html = "";
+            data.forEach((item, index) => {
+                let badgeClass = "bg-slate-100 text-slate-600";
+                if(index === 0 && colorType === 'amber') badgeClass = "bg-amber-100 text-amber-600 border border-amber-200";
+                if(index === 0 && colorType === 'blue') badgeClass = "bg-blue-100 text-blue-600 border border-blue-200";
+                
+                const initial = item.name.charAt(0).toUpperCase();
+                
+                html += `
+                    <div class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-100 bg-white/50 hover:bg-white transition-colors">
+                        <div class="w-8 h-8 rounded-full ${badgeClass} flex items-center justify-center font-bold text-xs flex-shrink-0">
+                            ${initial}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-800 truncate">${item.name}</div>
+                            <div class="text-[10px] text-slate-500 flex items-center gap-1">
+                                <span class="font-semibold text-blue-600">${item.score}/${item.total}</span>
+                                <span>•</span>
+                                <span>${item.time}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            listEl.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
