@@ -119,11 +119,11 @@
     </div>
 
     <!-- Result Screen -->
-    <div id="result-screen" class="hidden max-w-4xl w-full glass-morphism p-8 sm:p-10 rounded-[2.5rem] relative z-10 animate-pop my-4 flex flex-col md:flex-row gap-10">
+    <div id="result-screen" class="hidden max-w-5xl w-full glass-morphism p-6 sm:p-10 rounded-[2.5rem] relative z-10 animate-pop my-4 flex flex-col md:flex-row gap-8">
         
         <!-- Left Side: Result Summary -->
         <div class="flex-1 text-center md:max-w-sm flex flex-col">
-            <div class="mb-8">
+            <div class="mb-6">
                 <div id="result-icon" class="inline-flex items-center justify-center w-24 h-24 rounded-[2rem] mb-5 shadow-lg border-4 border-white"></div>
                 <h2 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-800 to-slate-800" id="result-title">Result</h2>
                 <p id="final-score-display" class="text-6xl font-black text-violet-600 my-4 tracking-tighter drop-shadow-sm"></p>
@@ -144,33 +144,35 @@
         </div>
 
         <!-- Right Side: Leaderboard & Wrong Answers -->
-        <div class="flex-1 border-t md:border-t-0 md:border-l border-slate-200/60 pt-8 md:pt-0 md:pl-10 flex flex-col gap-8">
+        <div class="flex-1 border-t md:border-t-0 md:border-l border-slate-200/60 pt-8 md:pt-0 md:pl-8 flex flex-col gap-6 w-full overflow-hidden">
             
-            <!-- Wrong Answers Feedback -->
-            <div id="wrong-answers-section" class="hidden">
-                <h3 class="text-sm font-black text-rose-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+            <!-- Wrong Answers Feedback (Detailed) -->
+            <div id="wrong-answers-section" class="hidden flex-col h-[350px]">
+                <h3 class="text-sm font-black text-rose-500 uppercase tracking-widest mb-3 flex items-center gap-2">
                     <span class="w-8 h-8 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                     </span>
-                    Needs Review
+                    Review Mistakes
                 </h3>
-                <div id="wrong-answers-list" class="space-y-2 max-h-[150px] overflow-y-auto custom-scrollbar pr-2 text-sm text-slate-600 bg-white/50 p-4 rounded-2xl border border-white">
-                    <!-- Chi tiết các câu sai sẽ hiển thị ở đây -->
+                <!-- Vùng cuộn chứa chi tiết câu sai -->
+                <div id="wrong-answers-list" class="flex-1 overflow-y-auto custom-scrollbar pr-2 space-y-3">
+                    <!-- Chi tiết các câu sai sẽ được render bằng JS vào đây -->
                 </div>
             </div>
 
-            <!-- Top 5 -->
-            <div>
-                <h3 class="text-sm font-black text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+            <!-- Top 5 Leaderboard -->
+            <div class="flex-col">
+                <h3 class="text-sm font-black text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2 mt-2">
                     <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center">
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
                     </span>
                     Top 5 Students
                 </h3>
-                <div id="leaderboard-top" class="space-y-3 max-h-[220px] overflow-y-auto custom-scrollbar pr-2">
+                <div id="leaderboard-top" class="space-y-3">
                     <div class="text-center text-sm font-medium text-slate-400 py-4">Loading top scores...</div>
                 </div>
             </div>
+
         </div>
         
     </div>
@@ -246,8 +248,9 @@
         let score = 0;
         let startTime, endTime;
         let userName = "";
-        let wrongAnswersList = [];
-        let userAnswers = []; // Mảng lưu đáp án của sinh viên
+        let detailedWrongList = []; 
+        let sheetWrongStrList = []; 
+        let userAnswers = []; 
 
         window.startQuiz = async function() {
             const input = document.getElementById('user-name');
@@ -264,6 +267,8 @@
             userName = input.value.trim();
             score = 0;
             currentIdx = 0;
+            detailedWrongList = [];
+            sheetWrongStrList = [];
             
             if (auth && !auth.currentUser) {
                 try {
@@ -274,7 +279,7 @@
             }
             
             questions = rawBank.slice();
-            userAnswers = new Array(questions.length).fill(null); // Tạo mảng trống để lưu đáp án
+            userAnswers = new Array(questions.length).fill(null); 
             
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('quiz-screen').classList.remove('hidden');
@@ -298,7 +303,6 @@
 
         window.loadQuestion = function() {
             const q = questions[currentIdx];
-            // Thanh tiến độ dựa trên số câu ĐÃ TRẢ LỜI
             const answeredCount = userAnswers.filter(ans => ans !== null).length;
             const progressPercent = (answeredCount / questions.length) * 100;
             
@@ -309,12 +313,10 @@
             const container = document.getElementById('options-container');
             container.innerHTML = "";
 
-            // Render các đáp án
             q.o.forEach((opt, i) => {
                 const btn = document.createElement('button');
                 btn.className = "opt-btn w-full text-left px-5 py-4 rounded-2xl bg-white/60 font-semibold flex justify-between items-center group text-slate-700 text-sm sm:text-base";
                 
-                // Nếu đáp án này đã được chọn trước đó, khôi phục lại UI
                 if (userAnswers[currentIdx] === i) {
                     btn.classList.add('selected-opt');
                 }
@@ -324,7 +326,6 @@
                 container.appendChild(btn);
             });
 
-            // Cập nhật trạng thái các nút điều hướng
             const prevBtn = document.getElementById('prev-btn');
             const nextBtn = document.getElementById('next-btn');
 
@@ -346,14 +347,9 @@
         }
 
         window.selectOption = function(idx, btn) {
-            // Lưu lại đáp án của sinh viên vào mảng
             userAnswers[currentIdx] = idx;
-            
-            // Xóa class 'selected-opt' ở tất cả các nút khác
             const allBtns = document.querySelectorAll('#options-container button');
             allBtns.forEach(b => b.classList.remove('selected-opt'));
-            
-            // Thêm class 'selected-opt' vào nút vừa chọn
             btn.classList.add('selected-opt');
         }
 
@@ -369,28 +365,40 @@
                 currentIdx++;
                 loadQuestion();
             } else {
-                submitQuiz(); // Nếu là câu cuối cùng thì nộp bài
+                submitQuiz(); 
             }
         }
 
         async function submitQuiz() {
-            // Xác nhận nếu chưa chọn hết đáp án
             const unanswered = userAnswers.filter(ans => ans === null).length;
             if (unanswered > 0) {
                 const confirmSubmit = confirm(`You have ${unanswered} unanswered questions. Are you sure you want to submit?`);
                 if (!confirmSubmit) return;
             }
 
-            // Tính điểm và gom danh sách câu sai
             score = 0;
-            wrongAnswersList = [];
+            detailedWrongList = [];
+            sheetWrongStrList = [];
+
             for (let i = 0; i < questions.length; i++) {
                 if (userAnswers[i] === questions[i].c) {
                     score++;
                 } else {
-                    let correctAnsStr = String.fromCharCode(65 + questions[i].c); // Chuyển 0,1,2,3 thành A,B,C,D
-                    let userAnsStr = userAnswers[i] !== null ? String.fromCharCode(65 + userAnswers[i]) : "Skipped";
-                    wrongAnswersList.push(`Q${i + 1} (Your ans: ${userAnsStr} | Correct: ${correctAnsStr})`);
+                    let correctOptStr = questions[i].o[questions[i].c];
+                    let userOptStr = userAnswers[i] !== null ? questions[i].o[userAnswers[i]] : "Skipped (Bỏ qua)";
+                    
+                    // Thêm vào mảng hiển thị UI
+                    detailedWrongList.push({
+                        num: i + 1,
+                        qText: questions[i].q,
+                        userAns: userOptStr,
+                        correctAns: correctOptStr
+                    });
+
+                    // Thêm vào mảng text ngắn gửi lên Google Sheets
+                    let correctLetter = String.fromCharCode(65 + questions[i].c);
+                    let userLetter = userAnswers[i] !== null ? String.fromCharCode(65 + userAnswers[i]) : "Skip";
+                    sheetWrongStrList.push(`Q${i+1} (${userLetter}->${correctLetter})`);
                 }
             }
 
@@ -428,12 +436,25 @@
                 msg.innerHTML = "<strong>Keep going!</strong> You might need to spend more time reviewing the vocabulary list. Check your mistakes below and try again!";
             }
 
-            // Hiển thị danh sách câu sai lên màn hình kết quả
-            if (wrongAnswersList.length > 0) {
+            // Hiển thị chi tiết câu sai
+            if (detailedWrongList.length > 0) {
                 document.getElementById('wrong-answers-section').classList.remove('hidden');
+                document.getElementById('wrong-answers-section').classList.add('flex');
+                
                 let wrongHtml = "";
-                wrongAnswersList.forEach(w => {
-                    wrongHtml += `<div class="py-1 border-b border-slate-200/50 last:border-0">${w}</div>`;
+                detailedWrongList.forEach(w => {
+                    wrongHtml += `
+                    <div class="mb-3 p-4 bg-rose-50 border border-rose-100 rounded-xl shadow-sm">
+                        <div class="font-bold text-[13px] text-slate-800 mb-2 leading-snug"><span class="text-rose-500">Q${w.num}:</span> ${w.qText}</div>
+                        <div class="text-xs text-rose-500 mb-1.5 flex items-start gap-1.5 font-medium">
+                            <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            <span>Your answer: <span class="line-through opacity-80">${w.userAns}</span></span>
+                        </div>
+                        <div class="text-xs text-emerald-600 font-bold flex items-start gap-1.5">
+                            <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Correct answer: ${w.correctAns}</span>
+                        </div>
+                    </div>`;
                 });
                 document.getElementById('wrong-answers-list').innerHTML = wrongHtml;
             }
@@ -445,7 +466,7 @@
                 score: score,
                 total: questions.length,
                 time: timeStr,
-                wrong: wrongAnswersList.length > 0 ? wrongAnswersList.join(", ") : "Perfect score (0 wrong)"
+                wrong: sheetWrongStrList.length > 0 ? sheetWrongStrList.join(", ") : "Perfect (0 wrong)"
             };
 
             fetch(GOOGLE_SHEET_URL, {
@@ -479,6 +500,10 @@
             if (!db || !auth.currentUser) return;
             const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
             
+            // Lấy id="leaderboard-top" (chỉ sử dụng top 20 để render 5 người cao điểm nhất)
+            const listEl = document.getElementById('leaderboard-top');
+            if(!listEl) return; // Bảo vệ code khỏi lỗi nếu không tìm thấy element
+            
             const qTop = query(resultsCol, orderBy("percent", "desc"), limit(20)); 
             onSnapshot(qTop, (snapshot) => {
                 const results = [];
@@ -493,43 +518,42 @@
                 });
 
                 const top5 = results.slice(0, 5);
-                renderList(top5, 'leaderboard-top', 'amber');
-            });
-        }
-        
-        function renderList(data, elementId, colorType) {
-            const listEl = document.getElementById(elementId);
-            if (data.length === 0) {
-                listEl.innerHTML = "<div class='text-sm font-medium text-slate-400 text-center py-4'>No data yet.</div>";
-                return;
-            }
-            
-            let html = "";
-            data.forEach((item, index) => {
-                let badgeClass = "bg-slate-100 text-slate-500 border border-slate-200/50";
-                if(index === 0 && colorType === 'amber') badgeClass = "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-orange-500/20";
-                if(index === 1 && colorType === 'amber') badgeClass = "bg-slate-200 text-slate-600";
-                if(index === 2 && colorType === 'amber') badgeClass = "bg-orange-100 text-orange-700";
                 
-                const initial = item.name.charAt(0).toUpperCase();
+                if (top5.length === 0) {
+                    listEl.innerHTML = "<div class='text-sm font-medium text-slate-400 text-center py-4'>No data yet.</div>";
+                    return;
+                }
                 
-                html += `
-                    <div class="flex items-center gap-4 p-3 rounded-2xl bg-white/40 hover:bg-white/70 border border-white/60 transition-all shadow-sm">
-                        <div class="w-10 h-10 rounded-[12px] ${badgeClass} flex items-center justify-center font-black text-sm flex-shrink-0">
-                            ${initial}
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="text-sm font-bold text-slate-800 truncate">${item.name}</div>
-                            <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-2 mt-0.5">
-                                <span class="text-violet-600 font-bold bg-violet-100 px-2 py-0.5 rounded-md">${item.score}/${item.total}</span>
-                                <span>•</span>
-                                <span>⏱ ${item.time}</span>
+                let html = "";
+                top5.forEach((item, index) => {
+                    let badgeClass = "bg-slate-100 text-slate-500 border border-slate-200/50";
+                    if(index === 0) badgeClass = "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-orange-500/20";
+                    if(index === 1) badgeClass = "bg-slate-200 text-slate-600";
+                    if(index === 2) badgeClass = "bg-orange-100 text-orange-700";
+                    
+                    const initial = item.name.charAt(0).toUpperCase();
+                    
+                    html += `
+                        <div class="flex items-center gap-4 p-3 rounded-2xl bg-white/40 hover:bg-white/70 border border-white/60 transition-all shadow-sm">
+                            <div class="w-10 h-10 rounded-[12px] ${badgeClass} flex items-center justify-center font-black text-sm flex-shrink-0">
+                                ${initial}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="text-sm font-bold text-slate-800 truncate">${item.name}</div>
+                                <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-2 mt-0.5">
+                                    <span class="text-violet-600 font-bold bg-violet-100 px-2 py-0.5 rounded-md">${item.score}/${item.total}</span>
+                                    <span>•</span>
+                                    <span>⏱ ${item.time}</span>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                `;
+                    `;
+                });
+                listEl.innerHTML = html;
+            }, (error) => {
+                console.error("Firebase Snapshot Error:", error);
+                listEl.innerHTML = "<div class='text-[11px] text-rose-500 text-center py-2'>Lỗi: Không thể kết nối Bảng xếp hạng. Vui lòng kiểm tra lại Firestore Rules (Rules).</div>";
             });
-            listEl.innerHTML = html;
         }
     </script>
 </body>
