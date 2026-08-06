@@ -3,15 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>English Exercise</title>
+    <title>English Exercise - Truc Pham</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        /* Hiệu ứng kính mờ cực đẹp */
         .glass-morphism {
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(226, 232, 240, 0.8);
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.05);
+        }
+        /* Style cho nút tùy chọn */
+        .opt-btn {
+            border: 2px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+        .opt-btn:hover:not(:disabled) {
+            border-color: #8b5cf6; /* Violet 500 */
+            background-color: #f5f3ff; /* Violet 50 */
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(139, 92, 246, 0.1);
         }
         .correct { 
             border-color: #10b981 !important; 
@@ -19,145 +33,144 @@
             color: #065f46 !important; 
         }
         .incorrect { 
-            border-color: #ef4444 !important; 
-            background-color: #fef2f2 !important; 
-            color: #991b1b !important; 
+            border-color: #f43f5e !important; 
+            background-color: #fff1f2 !important; 
+            color: #9f1239 !important; 
         }
-        .animate-pop { animation: pop 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+        .animate-pop { animation: pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @keyframes pop {
-            0% { transform: scale(0.96); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
+            0% { transform: scale(0.92) translateY(10px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
         }
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #d8b4fe; border-radius: 999px; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex items-center justify-center p-3 sm:p-6">
+<body class="bg-gradient-to-br from-fuchsia-100 via-violet-50 to-cyan-100 text-slate-800 min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-x-hidden">
+
+    <!-- Background Decorative Elements -->
+    <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-fuchsia-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+    <div class="absolute top-[20%] right-[-10%] w-96 h-96 bg-cyan-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+    <div class="absolute bottom-[-20%] left-[20%] w-96 h-96 bg-violet-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000"></div>
 
     <script>
         const ADMIN_NAME = "Truc Pham";
-        const ADMIN_FULL_BRANDING = "Developed by Lecture: Truc Pham";
+        const ADMIN_FULL_BRANDING = "Developed & Designed by Truc Pham";
         const ADMIN_ZALO = "0835143658"; 
     </script>
 
     <!-- Login Screen -->
-    <div id="login-screen" class="max-w-md w-full glass-morphism p-6 sm:p-8 rounded-3xl shadow-2xl transition-all animate-pop">
-        <div class="text-center mb-6">
-            <div class="w-16 h-16 bg-gradient-to-tr from-blue-700 to-indigo-600 rounded-2xl mx-auto mb-4 flex items-center justify-center text-white font-extrabold text-2xl shadow-xl shadow-blue-500/20">
-                ENG
+    <div id="login-screen" class="max-w-md w-full glass-morphism p-8 sm:p-10 rounded-[2rem] relative z-10 animate-pop">
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-gradient-to-tr from-violet-600 to-fuchsia-500 rounded-[1.5rem] mx-auto mb-5 flex items-center justify-center text-white font-black text-3xl shadow-xl shadow-violet-500/30 transform rotate-3 hover:rotate-0 transition-transform">
+                EP
             </div>
-            <h1 class="text-2xl font-black text-slate-900 uppercase tracking-tight">English Exercise</h1>
-            <p id="branding-login" class="text-blue-600 font-bold text-[11px] mt-2 uppercase tracking-wide leading-relaxed"></p>
+            <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-violet-800 to-fuchsia-700 tracking-tight mb-2">English Practice</h1>
+            <p id="branding-login" class="text-violet-500 font-bold text-[11px] uppercase tracking-[0.2em]"></p>
         </div>
         
-        <div class="space-y-4">
+        <div class="space-y-5">
             <div>
-                <label class="block text-xs font-extrabold text-slate-500 mb-2 uppercase tracking-wider">Full Name</label>
+                <label class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider ml-1">Student Full Name</label>
                 <input type="text" id="user-name" placeholder="E.g: John Doe" 
-                    class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:ring-4 focus:ring-blue-100 focus:border-blue-600 outline-none transition-all text-base font-semibold text-slate-800 placeholder-slate-400">
-                <p class="text-[10px] text-slate-400 mt-1">* Please enter your full name.</p>
+                    class="w-full px-5 py-4 rounded-2xl border border-white focus:ring-4 focus:ring-violet-100 focus:border-violet-500 outline-none transition-all text-base font-semibold text-slate-800 placeholder-slate-400 bg-white/60 backdrop-blur-sm shadow-inner">
             </div>
 
             <div>
-                <label class="block text-xs font-extrabold text-slate-500 mb-2 uppercase tracking-wider">Select Mode</label>
-                <select id="mode-select" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:ring-4 focus:ring-blue-100 focus:border-blue-600 outline-none transition-all text-base font-bold text-slate-800 bg-white">
+                <label class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider ml-1">Select Mode</label>
+                <select id="mode-select" class="w-full px-5 py-4 rounded-2xl border border-white focus:ring-4 focus:ring-violet-100 focus:border-violet-500 outline-none transition-all text-base font-semibold text-slate-800 bg-white/60 backdrop-blur-sm shadow-inner appearance-none cursor-pointer">
                     <option value="31">All 31 questions (Recommended)</option>
                     <option value="15">15 random questions</option>
                 </select>
             </div>
 
-            <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-extrabold py-4 rounded-xl shadow-xl shadow-blue-600/30 transition-all text-base tracking-wide uppercase mt-2">
+            <button onclick="startQuiz()" class="w-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 active:scale-[0.98] text-white font-bold py-4 rounded-2xl shadow-xl shadow-violet-500/25 transition-all text-base tracking-widest uppercase mt-4 border border-violet-400/20">
                 START EXERCISE
             </button>
-        </div>
-        
-        <div class="mt-6 pt-4 border-t border-slate-200/60 text-center">
-            <p class="text-[13px] font-medium text-slate-400">Support: <strong class="text-slate-600">Lecture: Truc Pham</strong></p>
         </div>
     </div>
 
     <!-- Quiz Screen -->
-    <div id="quiz-screen" class="hidden max-w-2xl w-full glass-morphism p-5 sm:p-8 rounded-3xl shadow-2xl relative animate-pop my-4">
+    <div id="quiz-screen" class="hidden max-w-2xl w-full glass-morphism p-6 sm:p-10 rounded-[2.5rem] relative z-10 animate-pop my-4">
         <!-- Progress Bar -->
-        <div class="w-full bg-slate-200 h-2 rounded-full mb-6 overflow-hidden">
-            <div id="progress-bar" class="bg-blue-600 h-full transition-all duration-300 w-0"></div>
+        <div class="w-full bg-slate-200/50 h-2.5 rounded-full mb-8 overflow-hidden shadow-inner">
+            <div id="progress-bar" class="bg-gradient-to-r from-cyan-400 via-violet-500 to-fuchsia-500 h-full transition-all duration-500 ease-out w-0 rounded-full"></div>
         </div>
 
-        <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
-            <div>
-                <span id="question-counter" class="text-xs font-black text-blue-700 bg-blue-100/80 px-3.5 py-1.5 rounded-full uppercase tracking-wider">Q 1</span>
-                <span id="display-name" class="ml-2 text-xs sm:text-sm font-bold text-slate-600"></span>
+        <div class="flex justify-between items-center mb-8 pb-5 border-b border-slate-200/50">
+            <div class="flex items-center gap-3">
+                <span id="question-counter" class="text-xs font-black text-violet-700 bg-violet-100 px-4 py-2 rounded-xl uppercase tracking-widest shadow-sm">Q 1</span>
+                <span id="display-name" class="text-xs sm:text-sm font-bold text-slate-500 tracking-wide"></span>
             </div>
-            <div class="flex items-center gap-2">
-                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <div id="timer" class="text-sm font-black font-mono text-slate-600">00:00</div>
+            <div class="flex items-center gap-2 bg-white/60 px-4 py-2 rounded-xl shadow-sm border border-white">
+                <svg class="w-4 h-4 text-violet-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div id="timer" class="text-sm font-black font-mono text-slate-700 tracking-wider">00:00</div>
             </div>
         </div>
 
         <div id="question-container">
-            <h2 id="question-text" class="text-base sm:text-lg font-bold text-slate-900 mb-6 leading-snug"></h2>
-            <div id="options-container" class="grid grid-cols-1 gap-3"></div>
+            <h2 id="question-text" class="text-lg sm:text-xl font-bold text-slate-800 mb-8 leading-relaxed"></h2>
+            <div id="options-container" class="grid grid-cols-1 gap-4"></div>
         </div>
 
-        <div class="mt-6 flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t border-slate-100">
-            <div id="feedback" class="text-sm font-bold italic text-slate-700 w-full sm:w-auto text-center sm:text-left"></div>
-            <button id="next-btn" onclick="nextQuestion()" class="hidden w-full sm:w-auto bg-slate-900 hover:bg-black text-white px-8 py-3.5 rounded-xl font-extrabold transition-all shadow-lg active:scale-95 text-sm uppercase tracking-wider">
+        <div class="mt-8 flex flex-col sm:flex-row justify-between items-center gap-5 pt-6 border-t border-slate-200/50">
+            <div id="feedback" class="text-base font-bold italic text-slate-700 w-full sm:w-auto text-center sm:text-left"></div>
+            <button id="next-btn" onclick="nextQuestion()" class="hidden w-full sm:w-auto bg-slate-800 hover:bg-slate-900 text-white px-8 py-4 rounded-2xl font-bold transition-all shadow-lg shadow-slate-900/20 active:scale-95 text-sm uppercase tracking-widest">
                 NEXT ➔
             </button>
         </div>
     </div>
 
     <!-- Result Screen -->
-    <div id="result-screen" class="hidden max-w-4xl w-full glass-morphism p-6 sm:p-8 rounded-3xl shadow-2xl animate-pop my-4 flex flex-col md:flex-row gap-8">
+    <div id="result-screen" class="hidden max-w-4xl w-full glass-morphism p-8 sm:p-10 rounded-[2.5rem] relative z-10 animate-pop my-4 flex flex-col md:flex-row gap-10">
         
         <!-- Left Side: Result Summary -->
         <div class="flex-1 text-center md:max-w-sm flex flex-col">
-            <div class="mb-6">
-                <div id="result-icon" class="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-3 shadow-inner"></div>
-                <h2 class="text-2xl font-black text-slate-900" id="result-title">Result</h2>
-                <p id="final-score-display" class="text-5xl font-black text-blue-600 my-3 tracking-tight"></p>
-                <p id="final-username" class="text-xs sm:text-sm text-slate-500 font-bold"></p>
+            <div class="mb-8">
+                <div id="result-icon" class="inline-flex items-center justify-center w-24 h-24 rounded-[2rem] mb-5 shadow-lg border-4 border-white"></div>
+                <h2 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-800 to-slate-800" id="result-title">Result</h2>
+                <p id="final-score-display" class="text-6xl font-black text-violet-600 my-4 tracking-tighter drop-shadow-sm"></p>
+                <p id="final-username" class="text-sm text-slate-500 font-bold bg-white/50 inline-block px-4 py-2 rounded-xl mt-2"></p>
             </div>
             
-            <div id="summary-msg" class="bg-blue-50/80 text-blue-900 p-4 rounded-2xl mb-6 text-xs sm:text-sm font-semibold leading-relaxed border border-blue-200/80 text-left"></div>
+            <div id="summary-msg" class="bg-violet-50/80 text-violet-900 p-5 rounded-2xl mb-8 text-sm font-medium leading-relaxed border border-violet-100 text-left shadow-inner"></div>
 
             <div class="space-y-3 mt-auto">
-                <a href="https://zalo.me/0835143658" target="_blank" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold py-3.5 px-4 rounded-xl shadow-lg shadow-blue-600/30 transition-all flex items-center justify-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                    <span class="text-sm uppercase tracking-wider">SUBMIT TO LECTURER</span>
+                <a href="https://zalo.me/0835143658" target="_blank" class="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 active:scale-[0.98] text-white font-bold py-4 px-4 rounded-2xl shadow-xl shadow-blue-500/25 transition-all flex items-center justify-center gap-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                    <span class="text-sm uppercase tracking-widest">SUBMIT TO LECTURER</span>
                 </a>
-                <button onclick="location.reload()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 rounded-xl transition-all text-sm uppercase tracking-wider">
+                <button onclick="location.reload()" class="w-full bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 font-bold py-3.5 rounded-2xl transition-all text-sm uppercase tracking-widest">
                     RETRY EXERCISE
                 </button>
             </div>
         </div>
 
         <!-- Right Side: Leaderboard -->
-        <div class="flex-1 border-t md:border-t-0 md:border-l border-slate-200 pt-6 md:pt-0 md:pl-6 flex flex-col gap-6">
+        <div class="flex-1 border-t md:border-t-0 md:border-l border-slate-200/60 pt-8 md:pt-0 md:pl-10 flex flex-col gap-8">
             <!-- Top 5 -->
             <div>
-                <h3 class="text-base font-black text-slate-800 mb-3 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
-                    Top 5 Leaderboard
+                <h3 class="text-sm font-black text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                    </span>
+                    Top 5 Students
                 </h3>
-                <div id="leaderboard-top" class="space-y-2.5 max-h-[220px] overflow-y-auto custom-scrollbar pr-2">
-                    <div class="text-center text-xs text-slate-400 py-2">Loading data...</div>
+                <div id="leaderboard-top" class="space-y-3 max-h-[220px] overflow-y-auto custom-scrollbar pr-2">
+                    <div class="text-center text-sm font-medium text-slate-400 py-4">Loading top scores...</div>
                 </div>
             </div>
 
             <!-- Latest 5 -->
             <div>
-                <h3 class="text-base font-black text-slate-800 mb-3 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>
-                    5 Latest Results
+                <h3 class="text-sm font-black text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-full bg-cyan-100 text-cyan-500 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>
+                    </span>
+                    Latest Submissions
                 </h3>
-                <div id="leaderboard-latest" class="space-y-2.5 max-h-[220px] overflow-y-auto custom-scrollbar pr-2">
-                    <div class="text-center text-xs text-slate-400 py-2">Loading data...</div>
+                <div id="leaderboard-latest" class="space-y-3 max-h-[220px] overflow-y-auto custom-scrollbar pr-2">
+                    <div class="text-center text-sm font-medium text-slate-400 py-4">Loading history...</div>
                 </div>
             </div>
         </div>
@@ -169,15 +182,15 @@
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, limit, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // MOCK FIREBASE CONFIG - LƯU Ý: Đổi lại thành Cấu hình Firebase Mới của bạn
+        // FIREBASE CONFIG - DỰ ÁN englishptxt CỦA BẠN
         const firebaseConfig = {
-            apiKey: "YOUR_NEW_API_KEY",
-            authDomain: "your-new-app.firebaseapp.com",
-            projectId: "your-new-app",
-            storageBucket: "your-new-app.firebasestorage.app",
-            messagingSenderId: "YOUR_SENDER_ID",
-            appId: "YOUR_APP_ID",
-            measurementId: "YOUR_MEASUREMENT_ID"
+            apiKey: "AIzaSyD895QImZ5iB3nngRYQFQXkq2oMeAZVgYU",
+            authDomain: "englishptxt.firebaseapp.com",
+            projectId: "englishptxt",
+            storageBucket: "englishptxt.firebasestorage.app",
+            messagingSenderId: "919367572797",
+            appId: "1:919367572797:web:c1ac1c7badc5cb91fa7954",
+            measurementId: "G-9P903G94R6"
         };
         const appId = 'english-exercise-app';
         
@@ -186,11 +199,10 @@
             app = initializeApp(firebaseConfig);
             db = getFirestore(app);
             auth = getAuth(app);
-        } catch(e) { console.log("Firebase setup skipped (Placeholder Configuration used)"); }
+        } catch(e) { console.log("Firebase setup skipped"); }
 
         document.getElementById('branding-login').innerText = ADMIN_FULL_BRANDING;
         
-        // Validation hàm cho Tên Người Dùng (Chỉ cần chuỗi kí tự chuẩn)
         function validateName(name) {
             const words = name.trim().split(/\s+/);
             if(words.length < 2) return false;
@@ -245,7 +257,6 @@
                 alert("Please enter your Full Name to record your result!");
                 return;
             }
-
             if (!validateName(input.value)) {
                 alert("INVALID NAME: Please enter your full name (at least 2 words).");
                 return;
@@ -262,13 +273,12 @@
                 }
             }
             
-            // Xáo trộn câu hỏi
             const shuffled = [...rawBank].sort(() => 0.5 - Math.random());
             questions = shuffled.slice(0, Math.min(modeCount, rawBank.length));
             
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('quiz-screen').classList.remove('hidden');
-            document.getElementById('display-name').innerText = `| Student: ${userName}`;
+            document.getElementById('display-name').innerText = `| ${userName}`;
             
             startTime = new Date();
             updateTimer();
@@ -291,7 +301,7 @@
             const progressPercent = ((currentIdx) / questions.length) * 100;
             
             document.getElementById('progress-bar').style.width = `${progressPercent}%`;
-            document.getElementById('question-counter').innerText = `Q ${currentIdx + 1}/${questions.length}`;
+            document.getElementById('question-counter').innerText = `Q ${currentIdx + 1} / ${questions.length}`;
             document.getElementById('question-text').innerText = q.q;
             
             const container = document.getElementById('options-container');
@@ -302,8 +312,8 @@
 
             q.o.forEach((opt, i) => {
                 const btn = document.createElement('button');
-                btn.className = "w-full text-left px-4 py-3.5 rounded-xl border-2 border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/60 transition-all font-semibold flex justify-between items-center group text-slate-800 text-sm sm:text-base";
-                btn.innerHTML = `<span>${opt}</span><span class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500 group-hover:bg-blue-600 group-hover:text-white transition-all ml-2 flex-shrink-0">${String.fromCharCode(65+i)}</span>`;
+                btn.className = "opt-btn w-full text-left px-5 py-4 rounded-2xl bg-white/60 font-semibold flex justify-between items-center group text-slate-700 text-sm sm:text-base";
+                btn.innerHTML = `<span>${opt}</span><span class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-xs font-black text-slate-400 group-hover:bg-violet-600 group-hover:text-white transition-all ml-3 flex-shrink-0">${String.fromCharCode(65+i)}</span>`;
                 btn.onclick = () => window.checkAnswer(i, btn, opt);
                 container.appendChild(btn);
             });
@@ -318,12 +328,12 @@
             
             if (idx === correctIdx) {
                 btn.classList.add('correct');
-                document.getElementById('feedback').innerHTML = "<span class='text-emerald-700 font-bold'>✓ Correct!</span>";
+                document.getElementById('feedback').innerHTML = "<span class='text-emerald-600 font-black'>✦ Correct Answer!</span>";
                 score++;
             } else {
                 btn.classList.add('incorrect');
                 allBtns[correctIdx].classList.add('correct');
-                document.getElementById('feedback').innerHTML = "<span class='text-rose-700 font-bold'>✗ Incorrect!</span>";
+                document.getElementById('feedback').innerHTML = "<span class='text-rose-600 font-black'>✧ Incorrect Answer!</span>";
             }
 
             document.getElementById('next-btn').classList.remove('hidden');
@@ -346,33 +356,33 @@
             document.getElementById('result-screen').classList.remove('hidden');
             
             document.getElementById('final-score-display').innerText = `${score}/${questions.length}`;
-            document.getElementById('final-username').innerText = `Student: ${userName} | Time: ${timeStr}`;
+            document.getElementById('final-username').innerText = `${userName} • ${timeStr}`;
             
             const icon = document.getElementById('result-icon');
             const title = document.getElementById('result-title');
             const msg = document.getElementById('summary-msg');
-
             const percent = (score / questions.length) * 100;
 
             if (percent >= 90) {
-                icon.className = "inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-3 bg-emerald-100 text-emerald-600";
-                icon.innerHTML = '<svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>';
-                title.innerText = "EXCELLENT!";
-                msg.innerText = "Your vocabulary knowledge is outstanding. Congratulations on completing the exercise perfectly!";
+                icon.className = "inline-flex items-center justify-center w-24 h-24 rounded-[2rem] mb-5 bg-gradient-to-tr from-emerald-400 to-emerald-500 text-white shadow-xl shadow-emerald-500/30 border-4 border-white";
+                icon.innerHTML = '<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>';
+                title.innerText = "OUTSTANDING!";
+                msg.innerHTML = "<strong>Fantastic job!</strong> Your vocabulary knowledge is outstanding. Congratulations on completing the exercise perfectly!";
             } else if (percent >= 70) {
-                icon.className = "inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-3 bg-blue-100 text-blue-600";
-                icon.innerHTML = '<svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+                icon.className = "inline-flex items-center justify-center w-24 h-24 rounded-[2rem] mb-5 bg-gradient-to-tr from-violet-500 to-fuchsia-500 text-white shadow-xl shadow-violet-500/30 border-4 border-white";
+                icon.innerHTML = '<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>';
                 title.innerText = "WELL DONE!";
-                msg.innerText = "You have a solid understanding of the materials. Review the incorrect answers to improve even further.";
+                msg.innerHTML = "<strong>Good effort!</strong> You have a solid understanding of the materials. Review the incorrect answers to improve even further.";
             } else {
-                icon.className = "inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-3 bg-rose-100 text-rose-600";
-                icon.innerHTML = '<svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>';
-                title.innerText = "NEEDS REVIEW!";
-                msg.innerText = "You might need to spend more time reviewing the vocabulary list. Keep practicing and try again!";
+                icon.className = "inline-flex items-center justify-center w-24 h-24 rounded-[2rem] mb-5 bg-gradient-to-tr from-rose-400 to-rose-500 text-white shadow-xl shadow-rose-500/30 border-4 border-white";
+                icon.innerHTML = '<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+                title.innerText = "NEEDS REVIEW";
+                msg.innerHTML = "<strong>Keep going!</strong> You might need to spend more time reviewing the vocabulary list. Keep practicing and try again!";
             }
 
-            // ====== LƯU VÀO GOOGLE SHEETS (DUMMY URL) ======
-            const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/YOUR_NEW_MACRO_ID/exec"; 
+            // ====== LƯU VÀO GOOGLE SHEETS ======
+            // Đã cập nhật link Google Script bạn cung cấp
+            const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycby13E6WhKI3nGmJXVk802RarmLkyO-FXMWThT4SXU59aPMBqULtweLku3tn8sew4Fbi/exec"; 
 
             const sheetData = {
                 name: userName,
@@ -407,7 +417,7 @@
                         console.error("Error saving result", e);
                     }
                 } else {
-                    msg.innerHTML += "<br><br><span class='text-amber-700 font-semibold block'><i>* Note: Since you selected a smaller question pool, your result will not be recorded on the Leaderboard.</i></span>";
+                    msg.innerHTML += "<br><br><span class='text-amber-600 font-semibold block text-xs mt-3'><i>* Note: Select the 31-question mode to appear on the Leaderboard.</i></span>";
                     loadLeaderboards();
                 }
             }
@@ -438,36 +448,38 @@
             onSnapshot(qLatest, (snapshot) => {
                 const results = [];
                 snapshot.forEach(doc => results.push({ id: doc.id, ...doc.data() }));
-                renderList(results, 'leaderboard-latest', 'blue');
+                renderList(results, 'leaderboard-latest', 'cyan');
             });
         }
         
         function renderList(data, elementId, colorType) {
             const listEl = document.getElementById(elementId);
             if (data.length === 0) {
-                listEl.innerHTML = "<div class='text-sm text-slate-500 text-center py-4'>No data yet.</div>";
+                listEl.innerHTML = "<div class='text-sm font-medium text-slate-400 text-center py-4'>No data yet.</div>";
                 return;
             }
             
             let html = "";
             data.forEach((item, index) => {
-                let badgeClass = "bg-slate-100 text-slate-600";
-                if(index === 0 && colorType === 'amber') badgeClass = "bg-amber-100 text-amber-600 border border-amber-200";
-                if(index === 0 && colorType === 'blue') badgeClass = "bg-blue-100 text-blue-600 border border-blue-200";
+                let badgeClass = "bg-slate-100 text-slate-500 border border-slate-200/50";
+                if(index === 0 && colorType === 'amber') badgeClass = "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-orange-500/20";
+                if(index === 0 && colorType === 'cyan') badgeClass = "bg-gradient-to-br from-cyan-400 to-blue-500 text-white shadow-md shadow-blue-500/20";
+                if(index === 1 && colorType === 'amber') badgeClass = "bg-slate-200 text-slate-600";
+                if(index === 2 && colorType === 'amber') badgeClass = "bg-orange-100 text-orange-700";
                 
                 const initial = item.name.charAt(0).toUpperCase();
                 
                 html += `
-                    <div class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-100 bg-white/50 hover:bg-white transition-colors">
-                        <div class="w-8 h-8 rounded-full ${badgeClass} flex items-center justify-center font-bold text-xs flex-shrink-0">
+                    <div class="flex items-center gap-4 p-3 rounded-2xl bg-white/40 hover:bg-white/70 border border-white/60 transition-all shadow-sm">
+                        <div class="w-10 h-10 rounded-[12px] ${badgeClass} flex items-center justify-center font-black text-sm flex-shrink-0">
                             ${initial}
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="text-sm font-bold text-slate-800 truncate">${item.name}</div>
-                            <div class="text-[10px] text-slate-500 flex items-center gap-1">
-                                <span class="font-semibold text-blue-600">${item.score}/${item.total}</span>
+                            <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-2 mt-0.5">
+                                <span class="text-violet-600 font-bold bg-violet-100 px-2 py-0.5 rounded-md">${item.score}/${item.total}</span>
                                 <span>•</span>
-                                <span>${item.time}</span>
+                                <span>⏱ ${item.time}</span>
                             </div>
                         </div>
                     </div>
