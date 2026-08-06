@@ -8,7 +8,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        /* Hiệu ứng kính mờ cực đẹp */
         .glass-morphism {
             background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(16px);
@@ -16,14 +15,13 @@
             border: 1px solid rgba(255, 255, 255, 0.6);
             box-shadow: 0 20px 40px -15px rgba(0,0,0,0.05);
         }
-        /* Style cho nút tùy chọn */
         .opt-btn {
             border: 2px solid #e2e8f0;
             transition: all 0.2s ease;
         }
         .opt-btn:hover:not(:disabled) {
-            border-color: #8b5cf6; /* Violet 500 */
-            background-color: #f5f3ff; /* Violet 50 */
+            border-color: #8b5cf6;
+            background-color: #f5f3ff;
             transform: translateY(-2px);
             box-shadow: 0 10px 15px -3px rgba(139, 92, 246, 0.1);
         }
@@ -79,8 +77,8 @@
             <div>
                 <label class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider ml-1">Select Mode</label>
                 <select id="mode-select" class="w-full px-5 py-4 rounded-2xl border border-white focus:ring-4 focus:ring-violet-100 focus:border-violet-500 outline-none transition-all text-base font-semibold text-slate-800 bg-white/60 backdrop-blur-sm shadow-inner appearance-none cursor-pointer">
-                    <option value="31">All 31 questions (Recommended)</option>
-                    <option value="15">15 random questions</option>
+                    <option value="31">All 31 questions (Original Order)</option>
+                    <option value="15">First 15 questions</option>
                 </select>
             </div>
 
@@ -182,7 +180,6 @@
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, limit, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // FIREBASE CONFIG - DỰ ÁN englishptxt CỦA BẠN
         const firebaseConfig = {
             apiKey: "AIzaSyD895QImZ5iB3nngRYQFQXkq2oMeAZVgYU",
             authDomain: "englishptxt.firebaseapp.com",
@@ -249,6 +246,7 @@
         let startTime, endTime;
         let userName = "";
         let modeCount = 31;
+        let wrongAnswersList = []; // Mảng lưu các câu sai
 
         window.startQuiz = async function() {
             const input = document.getElementById('user-name');
@@ -264,6 +262,9 @@
 
             userName = input.value.trim();
             modeCount = parseInt(document.getElementById('mode-select').value);
+            wrongAnswersList = []; // Reset danh sách câu sai
+            score = 0;
+            currentIdx = 0;
             
             if (auth && !auth.currentUser) {
                 try {
@@ -273,8 +274,8 @@
                 }
             }
             
-            const shuffled = [...rawBank].sort(() => 0.5 - Math.random());
-            questions = shuffled.slice(0, Math.min(modeCount, rawBank.length));
+            // Lấy nguyên gốc theo thứ tự, không dùng random sort nữa
+            questions = rawBank.slice(0, Math.min(modeCount, rawBank.length));
             
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('quiz-screen').classList.remove('hidden');
@@ -334,6 +335,9 @@
                 btn.classList.add('incorrect');
                 allBtns[correctIdx].classList.add('correct');
                 document.getElementById('feedback').innerHTML = "<span class='text-rose-600 font-black'>✧ Incorrect Answer!</span>";
+                
+                // Ghi nhận câu trả lời sai
+                wrongAnswersList.push(`Q${currentIdx + 1}`);
             }
 
             document.getElementById('next-btn').classList.remove('hidden');
@@ -380,15 +384,15 @@
                 msg.innerHTML = "<strong>Keep going!</strong> You might need to spend more time reviewing the vocabulary list. Keep practicing and try again!";
             }
 
-            // ====== LƯU VÀO GOOGLE SHEETS ======
-            // Đã cập nhật link Google Script bạn cung cấp
+            // Gửi dữ liệu về Google Sheets
             const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycby13E6WhKI3nGmJXVk802RarmLkyO-FXMWThT4SXU59aPMBqULtweLku3tn8sew4Fbi/exec"; 
 
             const sheetData = {
                 name: userName,
                 score: score,
                 total: questions.length,
-                time: timeStr
+                time: timeStr,
+                wrong: wrongAnswersList.length > 0 ? wrongAnswersList.join(", ") : "Perfect score (0 wrong)"
             };
 
             fetch(GOOGLE_SHEET_URL, {
@@ -397,8 +401,8 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(sheetData)
             }).then(() => console.log("Sent to Google Sheets")).catch(e => console.error(e));
-            // =======================================
 
+            // Lưu lên Firebase Leaderboard
             if (db && auth.currentUser) {
                 if (modeCount === 31) {
                     try {
